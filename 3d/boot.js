@@ -3,7 +3,7 @@ const MODELS = { '5 Panel Camp Cap': './camp5.js' }; // add a line here when a s
 const DL = () => window.__DL, es = () => { try { return DLANG() === 'es'; } catch { return false; } };
 const model = () => { try { return MODELS[DL().state().s[0]]; } catch { return null; } };
 const css = document.createElement('style');
-css.textContent = `.v3b{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;margin:10px 0;padding:13px 16px;border:0;border-radius:10px;background:#a8cdea;color:#0b1722;font:700 15px/1.2 inherit;font-family:inherit;cursor:pointer}.v3b:hover{background:#c3def3}.v3b:disabled{opacity:.7}.v3b svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}.v3b[hidden]{display:none}#mini .v3b{margin:8px 0 0;padding:10px;font-size:14px}`;
+css.textContent = `.v3b{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;margin:10px 0;padding:13px 16px;border:0;border-radius:10px;background:#a8cdea;color:#0b1722;font-weight:700;font-size:15px;line-height:1.2;font-family:inherit;cursor:pointer}.v3b:hover{background:#c3def3}.v3b:disabled{opacity:.7}.v3b svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}.v3b[hidden]{display:none}label.v3t{position:relative}label.v3t::after{content:'3D';position:absolute;right:6px;top:6px;background:#a8cdea;color:#0b1722;font:800 11px/1 sans-serif;padding:4px 6px;border-radius:6px}.v3demo{position:sticky;top:0;z-index:9000;background:#0b0b0c;padding:4px 16px}#mini .v3b{margin:8px 0 0;padding:10px;font-size:14px}`;
 document.head.append(css);
 const ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/></svg>';
 let viewer = null, busy = false; const all = [];
@@ -13,6 +13,9 @@ async function open(e) {
   b.disabled = false; s.textContent = t; busy = false;
 }
 function put(where, how) { if (!where) return; const b = document.createElement('button'); b.type = 'button'; b.className = 'v3b'; b.translate = false; b.innerHTML = ICON + '<span></span>'; b.onclick = open; where[how](b); all.push(b); }
-put(document.getElementById('lv'), 'before'); put(document.querySelector('#mini'), 'append');
-function sync() { const on = !!model(), t = es() ? 'Ver en 3D' : 'View in 3D'; for (const b of all) { b.hidden = !on; const s = b.querySelector('span'); if (!busy && s.textContent !== t) s.textContent = t; } }
+put(document.getElementById('styles'), 'after'); put(document.getElementById('lv'), 'before'); put(document.querySelector('#mini'), 'append');
+// mark the styles that have a 3D model
+function badges() { const S = DL().STYLES; for (const n in MODELS) { const l = document.querySelector(`#styles label[for="s${S.findIndex(x => x[0] === n)}"]`); if (l && !l.classList.contains('v3t')) l.classList.add('v3t'); } }
+if (window.DLAB_3D_DEMO) { const i = DL().STYLES.findIndex(x => MODELS[x[0]]), d = document.createElement('div'); d.className = 'v3demo'; document.body.prepend(d); put(d, 'append'); document.getElementById('s' + i)?.click(); } // test copy only: starts on a style with 3D
+function sync() { badges(); const on = !!model(), t = es() ? 'Ver en 3D' : 'View in 3D'; for (const b of all) { b.hidden = !on; const s = b.querySelector('span'); if (!busy && s.textContent !== t) s.textContent = t; } }
 sync(); setInterval(sync, 700);
