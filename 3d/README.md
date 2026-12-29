@@ -43,6 +43,9 @@ Ningún estilo trae malla de fábrica. Los paneles de los lados y de atrás sale
 1. Añadir su receta a `PRESETS` en `presets.js`.
 2. Añadir el nombre del estilo a `MODELS` en `boot.js`.
 
+## Mover logos en el 3D
+En la ventana 3D se toca un logo para escogerlo y se arrastra sobre la gorra; los botones redondos lo agrandan y lo giran, y dos dedos también lo agrandan. Escribe en los mismos datos del preview con `__DL.place(i, { dx, dy, w, h, rot })`, con los mismos límites. Mientras se arrastra solo cambia el 3D (`fit` en `modules/decorations.js`); al soltar se guarda.
+
 ## Foto realista de cualquier ángulo (en prueba)
 Con `order.html?foto=angulo`, la ventana 3D enseña "Crear foto realista de este ángulo". Gemini recibe una foto ya hecha con el dibujo (tela, luz y color) y el 3D en gris (solo el ángulo). Si no hay foto todavía, primero crea una, y gasta dos del límite. Para activarlo a todos: `angleOn()` en `order.html` debe devolver `true`.
 

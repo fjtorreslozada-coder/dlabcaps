@@ -1,9 +1,10 @@
 // The studio: light, floor shadow, camera, turning, zooming and tapping. Knows nothing about caps, so any product can stand in it.
-// createStage(canvas, host, { onTap(part), onTick(), onSpin(on), onMove() }) -> { show(group), go(azimuth, elevation, now), angle(), spin(on), start(), stop(), redraw(), flash(tokens), still(w, h) }
+// createStage(canvas, host, { onTap(part), onTick(), onSpin(on), onMove(), onGrab(event), onFrame() }) -> { show(group), go(azimuth, elevation, now), angle(), spin(on), start(), stop(), redraw(), flash(tokens), still(w, h) }
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 const D = Math.PI / 180, calm = matchMedia('(prefers-reduced-motion:reduce)').matches, none = () => {};
-export function createStage(canvas, host, { onTap = none, onTick = none, onSpin = none, onMove = none } = {}) {
+export function createStage(canvas, host, { onTap = none, onTick = none, onSpin = none, onMove = none, onGrab = none, onFrame = none } = {}) {
+canvas.addEventListener('pointerdown', e => { if (onGrab(e)) { e.stopImmediatePropagation(); e.preventDefault(); } }, true); // before the camera hears of it: a true answer means someone else took the finger
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false;
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(22, 1, 5, 300), HOME = new THREE.Vector3(0, 4.2, 3);
 { const room = new THREE.Scene(), box = (c, k, w, h, x, y, z) => { const b = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), side: THREE.DoubleSide })); b.position.set(x, y, z); b.lookAt(0, 0, 0); room.add(b); };
@@ -30,13 +31,16 @@ const sizes = new ResizeObserver(resize); sizes.observe(host);
 const redraw = () => { renderer.shadowMap.needsUpdate = true; shadow(); dirty = 3; };
 
 function frame(now) { if (!live) return; requestAnimationFrame(frame); const dt = Math.min(0.05, (now - frame.t) / 1000 || 0); frame.t = now; if (fly) { fly.t = Math.min(1, fly.t + dt / 0.8); const e = 1 - (1 - fly.t) ** 3, { a, to } = fly; setPose({ az: a.az + (to.az - a.az) * e, el: a.el + (to.el - a.el) * e, r: a.r + (to.r - a.r) * e }); if (fly.t === 1) fly = null; dirty = 3; }
-  if (now - (frame.s || 0) > 350) { frame.s = now; onTick(); } ctl.update(dt); if (spinning) dirty = 2; if (dirty <= 0 || document.hidden) return; dirty--; light(); renderer.render(scene, camera); }
+  if (now - (frame.s || 0) > 350) { frame.s = now; onTick(); } ctl.update(dt); if (spinning) dirty = 2; if (dirty <= 0 || document.hidden) return; dirty--; light(); renderer.render(scene, camera); onFrame(); }
 function light() { scene.environmentRotation.y = pose().az; fill.target.position.copy(ctl.target); fill.position.set(-14, 9, 0).applyQuaternion(camera.quaternion).add(camera.position); }
 
 /* what is under the pointer after a tap (not a drag), or undefined while dragging */
 const ray = new THREE.Raycaster(); let down = null;
 canvas.addEventListener('pointerdown', e => down = [e.clientX, e.clientY]);
 canvas.addEventListener('pointerup', e => { if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6 || !root) return; const r = canvas.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), camera); const h = ray.intersectObject(root, true).find(x => { for (let o = x.object; o; o = o.parent) if (!o.visible) return false; return !(x.object.userData.token || '').startsWith('metal'); }); onTap(h && h.object.userData); });
+/* first thing under a pointer that passes the test, and where a point of the scene falls on the screen */
+const hit = (e, ok) => { if (!root) return null; const r = canvas.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), camera); const L = []; root.traverseVisible(o => { if (o.isMesh && ok(o.userData, o)) L.push(o); }); return ray.intersectObjects(L, false)[0] || null; };
+const project = v => { const p = v.clone().project(camera); return [(p.x + 1) / 2 * host.clientWidth, (1 - p.y) / 2 * host.clientHeight]; }, faces = (p, n) => n.dot(camera.position.clone().sub(p)) > 0;
 let glow = [];
 function flash(tokens) { glow.forEach(m => m.emissive.set(0)); glow = []; root.traverse(o => { if (o.isMesh && tokens.includes(o.userData.token) && o.material.emissive && !/thread/.test(o.name)) { o.material.emissive.set('#a8cdea'); o.material.emissiveIntensity = 0.28; glow.push(o.material); } }); dirty = 3; setTimeout(() => { glow.forEach(m => m.emissive.set(0)); dirty = 3; }, 650); }
 let root = null; // the cap on show
@@ -45,5 +49,5 @@ function show(g) { if (root) { scene.remove(root); root.traverse(o => o.geometry
 function still(w, h) { const pr = renderer.getPixelRatio(), p = pose(), as = camera.aspect; renderer.setPixelRatio(1); renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); setPose({ ...p, r: fit(p.el) }); camera.lookAt(ctl.target); camera.updateMatrixWorld(); light(); renderer.render(scene, camera); const c = Object.assign(document.createElement('canvas'), { width: w, height: h }); c.getContext('2d').drawImage(canvas, 0, 0); renderer.setPixelRatio(pr); camera.aspect = as; camera.updateProjectionMatrix(); setPose(p); resize(); return c; }
 const start = () => { if (!live) { live = true; resize(); requestAnimationFrame(frame); } }, stop = () => live = false, touch = () => dirty = 3;
 const angle = () => { const p = pose(); return { az: p.az / D, el: p.el / D }; }; // in degrees
-return { angle, go, spin, start, stop, show, flash, redraw, touch, resize, still, get spinning() { return spinning; } };
+return { hit, project, faces, angle, go, spin, start, stop, show, flash, redraw, touch, resize, still, get spinning() { return spinning; } };
 }
