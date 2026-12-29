@@ -24,6 +24,8 @@ export function decorations(k) {
   };
   const onSide = (s, z, y) => { y = clamp(y, 0.1, H * 0.89); z = clamp(z, -L * 0.93, L * 0.93); const r = pow(1 - pow(y / H, Q), 1 / Q), x = W * pow(max(0.02, pow(r, M) - pow(abs(z / L), M)), 1 / M), q = V(s * x, y, z); return { p: lift(q, 0.03), N: normalAt(q) }; };
   const underAt = (x, z) => { let a = 0, b = 0.5; for (let i = 0; i < 14; i++) { const p = brimRaw(a, b), da = brimRaw(a + 0.01, b).sub(p).multiplyScalar(100), db = brimRaw(a, b + 0.01).sub(p).multiplyScalar(100), ex = x - p.x, ez = z - p.z, det = da.x * db.z - db.x * da.z || 1; a = clamp(a + (ex * db.z - db.x * ez) / det, -0.9, 0.9); b = clamp(b + (da.x * ez - ex * da.z) / det, 0.05, 0.95); } const q = brimAt(a, b, -0.185); return { p: q.p, N: q.N.negate() }; };
+  // the way back: from a point of the cap to centimetres from the spot
+  const LOCAL = { 'Front': c => [c.x, fY * H - c.y], 'Back': c => [-c.x, bY * H - c.y], 'Left Side': c => [L - sZ * 2 * L - c.z, sY * H - c.y], 'Right Side': c => [c.z - L + sZ * 2 * L, sY * H - c.y], 'Top': c => [c.z + L - tZ * 2 * L, -c.x], 'Under Brim': c => [c.z + L - uZ * 2 * L, c.x] };
   const art = new THREE.Group(); art.name = 'Artwork'; cap.add(art); 
   const load = url => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = url; });
   async function piece(p) {
@@ -35,11 +37,16 @@ export function decorations(k) {
     const relax = (i, j, q) => { const o = q > 0 ? [[-1, 0, 1], [0, -1, 1], [-1, -1, 1.414], [1, -1, 1.414]] : [[1, 0, 1], [0, 1, 1], [1, 1, 1.414], [-1, 1, 1.414]]; for (const [x, y, d] of o) { const X = i + x, Y_ = j + y; if (X >= 0 && Y_ >= 0 && X <= nx && Y_ <= ny) D[id(i, j)] = min(D[id(i, j)], D[id(X, Y_)] + d * stepc); } };
     for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) relax(i, j, 1); for (let j = ny; j >= 0; j--) for (let i = nx; i >= 0; i--) relax(i, j, -1);
     let B = D; for (let it = 0; it < 3; it++) { const n = B.slice(); for (let j = 1; j < ny; j++) for (let i = 1; i < nx; i++) if (D[id(i, j)] > 0) n[id(i, j)] = (B[id(i, j)] * 2 + B[id(i - 1, j)] + B[id(i + 1, j)] + B[id(i, j - 1)] + B[id(i, j + 1)]) / 6; B = n; }
-    const r = p.rot * PI / 180, cs = cos(r), sn = sin(r), k = /Side/.test(p.loc) ? SS : S;
-    const m = grid(nx, ny, (u, v) => { const i = Math.round(u * nx), j = Math.round(v * ny), t = min(1, B[id(i, j)] / round), up = height * sqrt(1 - pow(1 - t, 2)), x = (u - 0.5) * w, y = (v - 0.5) * h, X = p.dx * k + x * cs - y * sn, Y_ = p.dy * k + x * sn + y * cs, o = at(X, Y_); return { p: o.p.addScaledVector(o.N, up), uv: [u, 1 - v] }; });
+    const k = /Side/.test(p.loc) ? SS : S;
+    // q: { dx, dy, w, h, rot }, the same units the builder keeps. spot: the point of the cap under a place of the picture, u and v from 0 to 1
+    const spot = (q, u, v) => { const r = q.rot * PI / 180, cs = cos(r), sn = sin(r), x = (u - 0.5) * q.w * IN, y = (v - 0.5) * q.h * IN; return at(q.dx * k + x * cs - y * sn, q.dy * k + x * sn + y * cs); };
+    const shape = q => grid(nx, ny, (u, v) => { const i = Math.round(u * nx), j = Math.round(v * ny), t = min(1, B[id(i, j)] / round), up = height * sqrt(1 - pow(1 - t, 2)), o = spot(q, u, v); return { p: o.p.addScaledVector(o.N, up), uv: [u, 1 - v] }; }), m = shape(p);
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; let nm = null; if (surf) { nm = (reliefTex[surf] ||= RELIEF[surf]()).normalMap.clone(); nm.repeat.set(w / 1.2, h / 1.2); nm.needsUpdate = true; }
     const mat = new THREE.MeshPhysicalMaterial({ map: t, roughness: rough, metalness: fxKind(p.t) === 'metal' ? 0.6 : 0, specularIntensity: 0.6, normalMap: nm, normalScale: new THREE.Vector2(0.6, 0.6), alphaTest: 0.5, alphaToCoverage: true, side: THREE.FrontSide, polygonOffset: true, polygonOffsetFactor: -2 });
-    flip(m); const x = add(m, mat, 'Art_' + p.n, 'art:' + p.i, art, height > 0.05); x.userData.label = p.loc; return x;
+    flip(m); const x = add(m, mat, 'Art_' + p.n, 'art:' + p.i, art, height > 0.05); x.userData.label = p.loc;
+    // for moving it by hand: fit(q) lays the same picture somewhere else at once; local(point) says where a point of the cap falls, in builder units
+    x.userData.spot = spot; x.userData.fit = q => { const n = flip(shape(q)); for (const a of ['position', 'normal']) { x.geometry.attributes[a].copy(n.attributes[a]); x.geometry.attributes[a].needsUpdate = true; } x.geometry.computeBoundingSphere(); n.dispose(); };
+    x.userData.local = c => { const [a, b] = LOCAL[p.loc](c); return { x: a / k, y: b / k }; }; return x;
   }
   return { art, piece };
 }
