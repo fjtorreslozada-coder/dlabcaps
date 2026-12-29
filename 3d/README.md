@@ -26,7 +26,7 @@ Una gorra es una receta: `{ profile: 'high', panels: 'camp', visor: 'curved', bi
 
 Para añadir una pieza, se añade una línea a la lista de su módulo (y su dibujo, si es un corte o un cierre nuevo).
 
-`order.html` solo cambió en tres sitios: `window.__DL` expone `state`, `placements`, `partFabric` y `tokenHex`; el importmap va en el `head`; y al final se carga `3d/boot.js`.
+`order.html` cambió en: la tela `Mesh` (precio, dibujo y botón `meshall`); `window.__DL` expone `state`, `placements`, `partFabric` y `tokenHex`; el importmap va en el `head`; y al final se carga `3d/boot.js`.
 
 ## Medidas
 Salen de la guía pública de tallas de ganyhat.com (no de los tech packs propios): contorno de adulto 58 cm (59 por fuera), visera de 7 cm de largo y 17.5 de ancho, abertura de atrás de 7.2 x 5 cm. Alto de copa según el perfil: bajo, medio o alto. El reparto de los paneles sale de los dibujos del cotizador.
@@ -37,7 +37,7 @@ Para poner las medidas reales de un tech pack: copa en `PROFILES` (`W` medio anc
 Corduroy, algodón, poliéster, waterproof y suede usan el color de la muestra sobre una textura hecha a tamaño real (corduroy: una raya cada 2.7 mm). Denim usa la foto de la muestra, reducida 2.5 veces.
 
 ## Malla (mesh)
-Ningún estilo trae malla de fábrica. Los paneles de los lados y de atrás salen en malla solo si el cliente escoge para ellos una tela con "Mesh" en el nombre. Hoy esa tela no existe en `FABRICS` de `order.html`; al añadirla, el 3D la usa solo.
+Ningún estilo trae malla de fábrica. Los paneles de los lados y de atrás salen en malla solo si el cliente escoge para ellos una tela con "Mesh" en el nombre. En `order.html` esa tela es `Mesh` en `FABRICS`: solo en los paneles de los lados y de atrás (`MESHK`), +$0.50 fijo por gorra. El dibujo plano pone los puntitos solo en esos paneles.
 
 ## Añadir otro estilo
 1. Añadir su receta a `PRESETS` en `presets.js`.

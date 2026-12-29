@@ -22,7 +22,7 @@ async function pattern(url, swatch) { // the drawings use SVG patterns for camo,
   const tex = await new Promise(ok => { const i = new Image(); i.onload = () => { const c = Object.assign(document.createElement('canvas'), { width: N, height: N }), g = c.getContext('2d', { willReadFrequently: true }); try { g.drawImage(i, 0, 0, N, N); const d = g.getImageData(0, 0, N, N).data; let r = 0, q = 0, b = 0, n = 0; for (let k = 0; k < d.length; k += 4001 * 4) { r += d[k]; q += d[k + 1]; b += d[k + 2]; n++; } const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = tiled ? THREE.RepeatWrapping : THREE.MirroredRepeatWrapping; const f = tiled ? 16 / U * 2.5 : 0.1; t.repeat.set(f, f); /* swatches are drawn 2.5 times too big */ t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; ok({ t, solid: '#' + [r, q, b].map(v => Math.round(v / n).toString(16).padStart(2, '0')).join('') }); } catch { ok(null); } }; i.onerror = () => ok(null); i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); });
   pats.set(key, tex); return tex;
 }
-const meshed = () => ['prs', 'pls', 'prb', 'plb'].filter(k => /mesh|malla/i.test(DL().partFabric(k) || '')); // solid cloth unless the customer picks a fabric with "mesh" in its name
+const meshed = () => ['prs', 'pls', 'prb', 'plb', 'pr3', 'pl3'].filter(k => /mesh|malla/i.test(DL().partFabric(k) || '')); // solid cloth unless the customer picks a fabric with "mesh" in its name
 const hex = c => /^#[0-9a-f]{6}$/i.test(c || '') ? c : null;
 async function design() {
   const S = DL().state(), d = { colors: {}, patterns: {}, solid: {}, fabrics: {}, closure: S.c?.[0] || 'Snapback', snap: $('snapcol')?.value, metal: $('k_metal')?.value, rope: hex(DL().ropeHex()), art: DL().placements().filter(p => p.loc !== 'Other') };
