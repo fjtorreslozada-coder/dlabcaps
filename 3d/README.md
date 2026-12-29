@@ -43,8 +43,10 @@ Ningún estilo trae malla de fábrica. Los paneles de los lados y de atrás sale
 1. Añadir su receta a `PRESETS` en `presets.js`.
 2. Añadir el nombre del estilo a `MODELS` en `boot.js`.
 
-## Fotos realistas desde el 3D (en prueba)
-Con `order.html?foto=3d`, las fotos de Gemini usan el 3D en vez del dibujo plano, y la ventana 3D enseña "Crear foto realista de este ángulo". Para activarlo a todos: `foto3d()` en `order.html` debe devolver `true`. `?foto=dibujo` vuelve a lo de antes. El servidor (`ai-worker`) no cambió. Si el 3D falla o el estilo no tiene 3D, se usa el dibujo.
+## Foto realista de cualquier ángulo (en prueba)
+Con `order.html?foto=angulo`, la ventana 3D enseña "Crear foto realista de este ángulo". Gemini recibe una foto ya hecha con el dibujo (tela, luz y color) y el 3D en gris (solo el ángulo). Si no hay foto todavía, primero crea una, y gasta dos del límite. Para activarlo a todos: `angleOn()` en `order.html` debe devolver `true`.
+
+Se probó mandar el 3D en vez del dibujo para las 4 fotos: salían con aspecto digital, así que se quitó. El servidor (`ai-worker`) no cambió.
 
 ## Falta
 - Probarlo en teléfonos reales antes de pasarlo a `main`. Lo que está en `main` se publica en dlabcaps.com.
