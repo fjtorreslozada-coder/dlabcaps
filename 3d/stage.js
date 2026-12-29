@@ -1,5 +1,5 @@
 // The studio: light, floor shadow, camera, turning, zooming and tapping. Knows nothing about caps, so any product can stand in it.
-// createStage(canvas, host, { onTap(part), onTick(), onSpin(on), onMove() }) -> { show(group), go(azimuth, elevation, now), spin(on), start(), stop(), redraw(), flash(tokens), still(w, h) }
+// createStage(canvas, host, { onTap(part), onTick(), onSpin(on), onMove() }) -> { show(group), go(azimuth, elevation, now), angle(), spin(on), start(), stop(), redraw(), flash(tokens), still(w, h) }
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 const D = Math.PI / 180, calm = matchMedia('(prefers-reduced-motion:reduce)').matches, none = () => {};
@@ -44,5 +44,6 @@ function show(g) { if (root) { scene.remove(root); root.traverse(o => o.geometry
 /* one picture at any size, with a clear background */
 function still(w, h) { const pr = renderer.getPixelRatio(), p = pose(), as = camera.aspect; renderer.setPixelRatio(1); renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); setPose({ ...p, r: fit(p.el) }); camera.lookAt(ctl.target); camera.updateMatrixWorld(); light(); renderer.render(scene, camera); const c = Object.assign(document.createElement('canvas'), { width: w, height: h }); c.getContext('2d').drawImage(canvas, 0, 0); renderer.setPixelRatio(pr); camera.aspect = as; camera.updateProjectionMatrix(); setPose(p); resize(); return c; }
 const start = () => { if (!live) { live = true; resize(); requestAnimationFrame(frame); } }, stop = () => live = false, touch = () => dirty = 3;
-return { go, spin, start, stop, show, flash, redraw, touch, resize, still, get spinning() { return spinning; } };
+const angle = () => { const p = pose(); return { az: p.az / D, el: p.el / D }; }; // in degrees
+return { angle, go, spin, start, stop, show, flash, redraw, touch, resize, still, get spinning() { return spinning; } };
 }
