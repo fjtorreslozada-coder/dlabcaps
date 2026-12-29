@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Armador 3D DLAB</title>
+<meta name="claude:search" content="Modular 3D cap builder in Spanish. Pick a crown shape, a panel cut, a visor, a rear closure, fabrics, colors, rope, binding and logos, and the cap is put together in 3D to turn and zoom. Saves combinations, copies a spec sheet and exports pictures. Dark page with powder blue buttons and a white photo studio.">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
+<style>
+:root{color-scheme:dark;--bg:#0b0b0c;--card:#19191b;--line:#3a3936;--ink:#f3efe6;--mut:#b9b5ac;--blue:#a8cdea;--dark:#0b1722}
+*{box-sizing:border-box;min-width:0}html,body{height:100%;margin:0}body{background:var(--bg);color:var(--ink);font:16px/1.45 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}:focus-visible{outline:3px solid var(--blue);outline-offset:2px}[hidden]{display:none!important}
+#app{height:100%;display:grid;grid-template:minmax(0,1fr) auto auto minmax(0,42%)/minmax(0,1fr)}
+#st{position:relative;background:radial-gradient(90% 75% at 50% 42%,#fff 0,#f4f5f7 55%,#dfe2e7 100%);color:#17181c}#st canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}#st canvas:focus{outline:none}
+h1{position:absolute;left:16px;top:12px;margin:0;font-size:18px;line-height:1.15;font-weight:750;pointer-events:none;max-width:64%}h1 span{display:block;font-size:13px;font-weight:500;color:#5b5e66;margin-top:2px}
+#tl{position:absolute;right:12px;top:10px;display:grid;gap:8px}#tl button{width:44px;height:44px;border-radius:50%;background:#fff;color:#17181c;display:grid;place-items:center;box-shadow:0 1px 6px #1d2a4a33}#tl button:disabled{opacity:.35}svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#say{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:#17181c;color:#fff;border-radius:20px;padding:8px 16px;font-size:14px;width:max-content;max-width:92%;text-align:center;pointer-events:none}#say:empty{display:none}
+.bar{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:6px 12px;justify-content:safe center}.bar button{flex:none;min-height:40px;padding:0 13px;border-radius:20px;font-size:14px;font-weight:600;color:var(--mut)}.bar [aria-pressed=true]{background:#2b2b2e;color:var(--ink)}
+#tabs{border-block:1px solid var(--line);background:var(--card)}#tabs [aria-pressed=true]{background:var(--blue);color:var(--dark)}#tabs button{min-height:44px;font-size:15px}
+#pn{overflow-y:auto;overscroll-behavior:contain;padding:14px 16px 28px}#pn section{display:grid;gap:10px;margin-bottom:20px;grid-template-columns:minmax(0,1fr)}h2{font-size:16px;margin:0;font-weight:700}p{margin:0;color:var(--mut);font-size:14px}
+.ops{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:8px}.ops button,.b{min-height:48px;border-radius:10px;background:var(--card);border:1.5px solid var(--line);padding:8px 12px;text-align:left;font-weight:600;font-size:15px;line-height:1.25}.ops small{display:block;font-weight:400;font-size:13px;color:var(--mut)}.ops [aria-pressed=true]{border-color:var(--blue);background:#1b2b38}
+.b{text-align:center}.b.p{background:var(--blue);border-color:var(--blue);color:var(--dark)}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>.b{flex:1 1 140px}
+.ch{display:flex;gap:6px;flex-wrap:wrap}.ch button{min-height:44px;padding:0 13px;border-radius:22px;border:1.5px solid var(--line);font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px}.ch i{width:16px;height:16px;border-radius:50%;box-shadow:inset 0 0 0 1px #ffffff55}.ch [aria-pressed=true]{border-color:var(--blue);background:#1b2b38}
+.sw{display:flex;flex-wrap:wrap;gap:8px}.sw button,.sw label{width:44px;height:44px;border-radius:50%;box-shadow:inset 0 0 0 1.5px #ffffff40;position:relative;overflow:hidden}.sw [aria-pressed=true]{outline:3px solid var(--blue);outline-offset:1px}.sw label{background:conic-gradient(red,#ff0,lime,cyan,blue,#f0f,red);cursor:pointer}.sw input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.sw label:focus-within{outline:3px solid var(--blue)}
+.f{display:grid;gap:5px;font-size:14px;color:var(--mut)}input[type=text],select,textarea{width:100%;min-height:44px;font-size:16px;border-radius:10px;border:1.5px solid var(--line);background:#0f0f10;color:var(--ink);padding:9px 12px}input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--blue)}.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 14px}.f b{color:var(--ink);float:right}
+.sv{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px}.sv div{position:relative;background:#f0f1f4;border-radius:10px;overflow:hidden;color:#17181c}.sv img{display:block;width:100%;aspect-ratio:4/3;object-fit:contain}.sv button:first-child{display:block;width:100%;text-align:left;font-weight:600;font-size:14px;padding:0 0 8px}.sv span{padding:0 10px;display:block;overflow-wrap:anywhere}.sv .x{position:absolute;right:0;top:0;width:44px;height:44px;display:grid;place-items:center}
+dl{margin:0;display:grid;grid-template-columns:minmax(96px,34%) minmax(0,1fr);font-size:15px}dt,dd{margin:0;padding:8px 0;border-top:1px solid var(--line)}dt{color:var(--mut)}dd i{display:inline-block;width:13px;height:13px;border-radius:50%;margin-right:6px;vertical-align:-1px;box-shadow:inset 0 0 0 1px #ffffff55}
+@media(min-width:900px){#app{grid-template:minmax(0,1fr) auto/minmax(0,1fr) 430px}#st{grid-area:1/1}#vw{grid-area:2/1}#sd{grid-area:1/2/3/3;display:grid;grid-template-rows:auto minmax(0,1fr);border-left:1px solid var(--line)}#tabs{flex-wrap:wrap;justify-content:flex-start}h1{font-size:24px}}
+@media(max-width:899px){#sd{display:contents}}
+@media(max-height:560px) and (max-width:899px){#app{grid-template-rows:minmax(0,1fr) auto auto minmax(0,48%)}h1 span{display:none}}
+</style></head><body>
+<div id="app">
+<div id="st"><canvas id="cv" tabindex="0" aria-label="Gorra en 3D. Arrastre o use las flechas para girarla."></canvas><h1>Armador 3D DLAB<span id="nm">Toque una parte para cambiarla</span></h1>
+<div id="tl"><button id="pl" aria-label="Girar"></button><button id="un" aria-label="Deshacer"><svg viewBox="0 0 24 24"><path d="M8 5L4 9l4 4M4 9h10a5 5 0 010 10h-3"/></svg></button><button id="rd" aria-label="Combinación al azar"><svg viewBox="0 0 24 24"><path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3"/></svg></button></div><div id="say" role="status">Cargando el estudio 3D…</div></div>
+<div class="bar" id="vw"></div>
+<div id="sd"><div class="bar" id="tabs"></div><div id="pn"></div></div>
+</div>
+<script type="module" src="3d/armador.js"></script>
+</body></html>
