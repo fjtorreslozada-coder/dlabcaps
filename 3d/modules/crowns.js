@@ -4,11 +4,11 @@ const { abs, pow, sign, sin, cos, PI, hypot } = Math;
 import { TILE, meshMaps } from './fabrics.js';
 /* PROFILE: how the crown stands. Centimetres. W, L: half width and half length. H: height without the button. M, Q: how square it is from above and from the side. wave: how much soft cloth ripples. seams: where the side seams of six wedges start, in radians */
 export const PROFILES = {
-  low: { es: 'Baja y suave', W: 8.83, L: 9.73, H: 10.7, M: 2.12, Q: 2.45, wave: 1.5, seams: [1.03, 2.05] },
-  sport: { es: 'Baja deportiva', W: 8.72, L: 9.79, H: 10.6, M: 2.15, Q: 2.5, wave: 0.9, seams: [1.03, 2.05] },
-  camp: { es: 'Baja cuadrada', W: 8.71, L: 9.57, H: 10.7, M: 2.3, Q: 2.8, wave: 0.7, seams: [1.03, 2.05] },
-  mid: { es: 'Media firme', W: 8.81, L: 9.71, H: 11.3, M: 2.15, Q: 2.8, wave: 0.6, seams: [1.03, 2.05] },
-  high: { es: 'Alta y recta', W: 8.83, L: 9.61, H: 12.0, M: 2.2, Q: 3.4, wave: 0.4, seams: [1.03, 2.08] },
+  low: { es: 'Baja y suave', W: 8.83, L: 9.73, H: 10.7, M: 2.12, Q: 2.45, wave: 2.2, seams: [1.03, 2.05] },
+  sport: { es: 'Baja deportiva', W: 8.72, L: 9.79, H: 10.6, M: 2.15, Q: 2.5, wave: 1.6, seams: [1.03, 2.05] },
+  camp: { es: 'Baja cuadrada', W: 8.71, L: 9.57, H: 10.7, M: 2.3, Q: 2.8, wave: 1.4, seams: [1.03, 2.05] },
+  mid: { es: 'Media firme', W: 8.81, L: 9.71, H: 11.3, M: 2.15, Q: 2.8, wave: 1.3, seams: [1.03, 2.05] },
+  high: { es: 'Alta y recta', W: 8.83, L: 9.61, H: 12.0, M: 2.2, Q: 3.4, wave: 1.0, seams: [1.03, 2.08] },
 };
 /* PANELS: how the crown is cut. parts: the pieces a customer can colour, with the panel names of the quote builder. button, eyelets: what this cut normally carries */
 export const PANELS = {

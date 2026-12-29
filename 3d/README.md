@@ -56,3 +56,9 @@ Se probó mandar el 3D en vez del dibujo para las 4 fotos: salían con aspecto d
 - Bucket, boonies, beanies y visera.
 - Más estilos que hace la fábrica y no están en el cotizador: truckers y laser cut de 6 y 7 paneles, snapback de 7 paneles, flat-top.
 - Perforación láser, etiquetas del cierre, sublimado interior y cinta impresa no se dibujan en 3D todavía.
+
+## Telas reales (`3d/tex/`)
+- Son escaneos de telas de Poly Haven (polyhaven.com), licencia CC0: uso comercial permitido, sin crédito obligatorio. Corduroy = ribbed_corduroy, Denim = denim_fabric_03, Cotton = terlenka, Polyester = bi_stretch, Waterproof = stretch_poplin, Suede = velour_velvet.
+- Cada tela tiene dos archivos: `tela.webp` (claros y oscuros, y los hilos blancos del denim) y `tela_n.webp` (relieve). El color siempre lo pone el cliente.
+- Tamaño real, relieve y contraste: tabla `SCAN` en `modules/fabrics.js`. Solo se descarga la tela escogida; si no carga, queda la textura dibujada por código.
+- Para añadir una: baja `_diff`, `_nor_gl` y `_ao` en 2K, añádela a `S` en `tex/prep.py`, corre `python3 prep.py <carpeta>` y copia las medidas que imprime a `SCAN`. Si cambias una imagen ya publicada, ponle otro nombre (`version.py` no versiona imágenes).
