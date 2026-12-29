@@ -62,3 +62,4 @@ Se probó mandar el 3D en vez del dibujo para las 4 fotos: salían con aspecto d
 - Cada tela tiene dos archivos: `tela.webp` (claros y oscuros, y los hilos blancos del denim) y `tela_n.webp` (relieve). El color siempre lo pone el cliente.
 - Tamaño real, relieve y contraste: tabla `SCAN` en `modules/fabrics.js`. Solo se descarga la tela escogida; si no carga, queda la textura dibujada por código.
 - Para añadir una: baja `_diff`, `_nor_gl` y `_ao` en 2K, añádela a `S` en `tex/prep.py`, corre `python3 prep.py <carpeta>` y copia las medidas que imprime a `SCAN`. Si cambias una imagen ya publicada, ponle otro nombre (`version.py` no versiona imágenes).
+- Camos (`tex/camo1..9.webp`): telas grandes sin espejo hechas con las fotos de `PTRF` de order.html, usando `tex/camo.py`. Sus medidas están en `CAMO` (viewer.js). Tweed, chevron y checks usan la foto original, un dibujo completo por repetición. Un camo nuevo sin archivo propio también funciona así.
