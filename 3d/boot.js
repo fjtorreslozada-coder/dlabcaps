@@ -12,6 +12,8 @@ async function open(e) {
   try { viewer ||= await import('./viewer.js'); await viewer.open(path); } catch (x) { console.error(x); alert(es() ? 'No se pudo abrir la vista 3D. Revise su conexión e intente otra vez.' : 'The 3D view could not open. Check your connection and try again.'); }
   b.disabled = false; s.textContent = t; busy = false;
 }
+// for the realistic photos: a picture of the customer's cap from any angle (degrees), without opening the 3D view
+window.DLAB_3D = { has: () => !!model(), shot: async (az, el) => { viewer ||= await import('./viewer.js'); return viewer.shot(model(), az, el); } };
 function put(where, how, long) { if (!where) return; const b = document.createElement('button'); b.type = 'button'; b.className = 'v3b'; b.translate = false; b.innerHTML = ICON + '<span></span>'; b.onclick = open; b.long = long; where[how](b); all.push(b); }
 put(document.getElementById('styles'), 'after'); put(document.getElementById('lv'), 'before'); put(document.querySelector('#mini'), 'append'); put(document.getElementById('confirm'), 'before', true); // long: the ones in the quote say "mockup"
 // the order mockup is drawn again each time it opens, so its button is put back when missing
